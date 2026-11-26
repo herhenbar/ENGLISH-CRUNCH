@@ -169,15 +169,22 @@ Paddle.Initialize({
   token: "live_bcc02f10637482dd1f0c1021927",
 
   eventCallback: function(event) {
-    if (
-      event.name === "checkout.completed" &&
-      event.data?.transaction_id
-    ) {
+  if (
+    event.name === "checkout.completed" &&
+    event.data?.transaction_id
+  ) {
+    fbq("track", "Purchase", {
+      value: parseFloat(product.price.replace("US$", "")),
+      currency: "USD"
+    });
+
+    setTimeout(() => {
       window.location.href =
         "https://armonisse-fulfillment.henriqueman.workers.dev/download?txn=" +
         encodeURIComponent(event.data.transaction_id);
-    }
+    }, 800);
   }
+}
 });
 
   Paddle.Checkout.open({
